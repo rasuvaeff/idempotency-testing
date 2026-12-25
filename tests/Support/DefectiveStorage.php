@@ -62,7 +62,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
 
         if ($record === null) {
             return $this->defect === Defect::LoadInventsARecord && $claim === null
-                ? IdempotencyRecord::restore($key, new IdempotencyFingerprint(''), new IdempotencyResponse(200, [], ''), $this->clock->now()->modify('+1 hour'))
+                ? IdempotencyRecord::restore($key, new IdempotencyFingerprint('lost'), new IdempotencyResponse(200, [], ''), $this->clock->now()->modify('+1 hour'))
                 : null;
         }
 
@@ -113,7 +113,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
         }));
         $claim = new IdempotencyClaim(
             key: $this->defect === Defect::ClaimForgetsTheKey ? new IdempotencyKey('unknown') : $key,
-            fingerprint: $this->defect === Defect::ClaimForgetsTheFingerprint ? new IdempotencyFingerprint('') : $fingerprint,
+            fingerprint: $this->defect === Defect::ClaimForgetsTheFingerprint ? new IdempotencyFingerprint('lost') : $fingerprint,
             token: match ($this->defect) {
                 Defect::TokenIsConstant => 'token',
                 Defect::TokenIsTheDeadline => $deadline->format('Y-m-d H:i:s'),
@@ -253,7 +253,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
 
         if ($claim === null) {
             if ($this->defect === $invented && !isset($this->remembered[$slot])) {
-                return [new IdempotencyFingerprint(''), $this->clock->now()];
+                return [new IdempotencyFingerprint('lost'), $this->clock->now()];
             }
 
             return $this->defect === $sticky ? ($this->remembered[$slot] ?? null) : null;
@@ -332,7 +332,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
 
         return IdempotencyRecord::restore(
             $this->defect === Defect::LoadRewritesTheKey ? new IdempotencyKey('unknown') : $record->key,
-            $this->defect === Defect::LoadRewritesTheFingerprint ? new IdempotencyFingerprint('') : $record->fingerprint,
+            $this->defect === Defect::LoadRewritesTheFingerprint ? new IdempotencyFingerprint('lost') : $record->fingerprint,
             new IdempotencyResponse(
                 $this->defect === Defect::LoadForgetsTheStatusCode ? 200 : $record->response->statusCode,
                 $headers,

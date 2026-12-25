@@ -1,9 +1,9 @@
 {
     "LoadInventsARecord": {
-        "an unknown key has no record": "load() of an unknown key: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
-        "release frees the key": "load() after release(): expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
-        "keys do not share claims": "load() of the first key after store() of the second: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
-        "a record of another key is refused": "load() of the other key after the refused store(): expected null, got {\"key\":{\"value\":\"order-2\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}"
+        "an unknown key has no record": "load() of an unknown key: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"lost\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "release frees the key": "load() after release(): expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"lost\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "keys do not share claims": "load() of the first key after store() of the second: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"lost\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a record of another key is refused": "load() of the other key after the refused store(): expected null, got {\"key\":{\"value\":\"order-2\"},\"fingerprint\":{\"hash\":\"lost\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}"
     },
     "LoadServesAClaimAsARecord": {
         "a claim in flight has no record": "load() of a key in flight: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
@@ -67,24 +67,24 @@
         "a late store lands when nobody took the key": "load() after store() past the deadline, key: expected \"order-1\", got \"unknown\""
     },
     "LoadRewritesTheFingerprint": {
-        "keys do not share claims": "load() of the second key, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"\"",
-        "a stored record is read back unchanged": "load() after store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a response with no body and no headers is kept": "load() of a response with no body and no headers, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a finished key is not claimed again": "load() after refused claims, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "release after store leaves the record": "load() after release() of a finished claim, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a claim is finished once": "load() after a second store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "store after release writes into the free key": "load() after store() into a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "an old receipt cannot write over the new claim": "load() after store() by the owner, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a record is served until it expires": "load() a second before the record expires, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"\"",
-        "the expiry of one key leaves the others": "load() of a live record after another one expired, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a claim holds the key until its deadline": "load() after store() before the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a late store does not write over the takeover": "load() after store() by the claim that took over, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a late store does not replace the new record": "load() after a late store() over the new record, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
-        "a late store lands when nobody took the key": "load() after store() past the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\""
+        "keys do not share claims": "load() of the second key, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"lost\"",
+        "a stored record is read back unchanged": "load() after store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a finished key is not claimed again": "load() after refused claims, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "release after store leaves the record": "load() after release() of a finished claim, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a claim is finished once": "load() after a second store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "store after release writes into the free key": "load() after store() into a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "an old receipt cannot write over the new claim": "load() after store() by the owner, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a record is served until it expires": "load() a second before the record expires, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"lost\"",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a claim holds the key until its deadline": "load() after store() before the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a late store does not write over the takeover": "load() after store() by the claim that took over, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a late store does not replace the new record": "load() after a late store() over the new record, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\"",
+        "a late store lands when nobody took the key": "load() after store() past the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\""
     },
     "LoadMovesTheExpiry": {
         "keys do not share claims": "load() of the second key, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
@@ -130,7 +130,7 @@
         "a finished key is not claimed again": "claim() of a key that holds a record, with another payload: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\"},\"token\":\"claim-2\"}"
     },
     "ClaimForgetsTheFingerprint": {
-        "a claim carries its key and fingerprint": "claim() of a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\""
+        "a claim carries its key and fingerprint": "claim() of a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"lost\""
     },
     "ClaimForgetsTheKey": {
         "a claim carries its key and fingerprint": "claim() of a free key, key: expected \"order-1\", got \"unknown\"",
@@ -336,7 +336,7 @@
         "claimedFingerprint reports the claim in flight": "claimedFingerprint() of another key in flight: expected \"969e6ff862080fc76166b4f8eb362588b21d8e946c93a649ce8da91d1ab5e1ad\", got \"bdaddc7127911b7a4d96de6f704ac24eea1357ec52d7249750e88d2baddd14d9\""
     },
     "FingerprintInventsAClaim": {
-        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of an unknown key: expected null, got {\"hash\":\"\"}"
+        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of an unknown key: expected null, got {\"hash\":\"lost\"}"
     },
     "FingerprintAnswersForARecord": {
         "claimedFingerprint is gone with the claim": "claimedFingerprint() of a key that holds a record: expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}"

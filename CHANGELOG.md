@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — 2026-12-25
+
+- **Breaking: needs `rasuvaeff/idempotency` ^1.0.** The storage contract did not change between 0.1 and 1.0, so the scenarios are the same.
+
 ## 0.2.0 — 2026-12-25
 
 - A scenario for exact comparison in the group every storage runs: keys that differ only in case are different keys. 22 scenarios in `scenarios()` and 37 in all now. A storage on a MySQL or MariaDB table whose `key` column is a `varchar` under the default collation passes 0.1 and fails this one (#2).
