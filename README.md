@@ -18,7 +18,7 @@ middleware relies on. No test framework is required.
 ## Requirements
 
 - PHP 8.3+
-- `rasuvaeff/idempotency` ^0.1
+- `rasuvaeff/idempotency` ^1.0
 - `psr/clock` ^1.0
 
 ## Installation
