@@ -1,0 +1,360 @@
+{
+    "LoadInventsARecord": {
+        "an unknown key has no record": "load() of an unknown key: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "release frees the key": "load() after release(): expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "keys do not share claims": "load() of the first key after store() of the second: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a record of another key is refused": "load() of the other key after the refused store(): expected null, got {\"key\":{\"value\":\"order-2\"},\"fingerprint\":{\"hash\":\"\"},\"response\":{\"statusCode\":200,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 01:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}"
+    },
+    "LoadServesAClaimAsARecord": {
+        "a claim in flight has no record": "load() of a key in flight: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a record of another key is refused": "load() of the claimed key after the refused store(): expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a record of another payload is refused": "load() after the refused store(): expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "an old receipt cannot write over the new claim": "load() after store() by an old receipt: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a claim holds the key until its deadline": "load() a second before the claim deadline: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a claim past its deadline is taken over": "load() after the claim deadline: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":0,\"headers\":[],\"body\":\"\"},\"expiresAt\":{\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a late store does not write over the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late release does not free the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late store does not replace the new record": "claim() of the free key \"order-1\": the key was refused"
+    },
+    "LoadServesExpiredRecords": {
+        "an expired record is gone": "load() of an expired record: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":201,\"headers\":{\"Content-Type\":[\"application/json\"]},\"body\":\"{\\\"id\\\":1}\"},\"expiresAt\":{\"date\":\"2026-01-01 00:10:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a key whose record expired is claimed again": "claim() of the free key \"order-1\": the key was refused"
+    },
+    "LoadExpiresRecordsEarly": {
+        "a record is served until it expires": "load() a second before the record expires: the record is not in the storage"
+    },
+    "LoadDropsRepeatedHeaders": {
+        "a stored record is read back unchanged": "load() after store(), headers: expected {\"X-Trace\":[\"a \\\"quoted\\\" /path?x=1&y=2\",\"б\"]}, got {\"X-Trace\":[\"a \\\"quoted\\\" /path?x=1&y=2\"]}"
+    },
+    "LoadForgetsTheStatusCode": {
+        "keys do not share claims": "load() of the second key, status code: expected 201, got 200",
+        "a stored record is read back unchanged": "load() after store(), status code: expected 202, got 200",
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers, status code: expected 204, got 200",
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, status code: expected 201, got 200",
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, status code: expected 201, got 200",
+        "a finished key is not claimed again": "load() after refused claims, status code: expected 201, got 200",
+        "release after store leaves the record": "load() after release() of a finished claim, status code: expected 201, got 200",
+        "a claim is finished once": "load() after a second store(), status code: expected 201, got 200",
+        "store after release writes into the free key": "load() after store() into a free key, status code: expected 201, got 200",
+        "an old receipt cannot write over the new claim": "load() after store() by the owner, status code: expected 201, got 200",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, status code: expected 201, got 200",
+        "a record is served until it expires": "load() a second before the record expires, status code: expected 201, got 200",
+        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, status code: expected 201, got 200",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired, status code: expected 201, got 200",
+        "a claim holds the key until its deadline": "load() after store() before the deadline, status code: expected 201, got 200",
+        "a late store does not write over the takeover": "load() after store() by the claim that took over, status code: expected 201, got 200",
+        "a late store does not replace the new record": "load() after a late store() over the new record, status code: expected 201, got 200",
+        "a late store lands when nobody took the key": "load() after store() past the deadline, status code: expected 201, got 200"
+    },
+    "LoadRewritesTheKey": {
+        "keys do not share claims": "load() of the second key, key: expected \"order-2\", got \"unknown\"",
+        "a stored record is read back unchanged": "load() after store(), key: expected \"order-1\", got \"unknown\"",
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers, key: expected \"order-1\", got \"unknown\"",
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, key: expected \"order-1\", got \"unknown\"",
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, key: expected \"order-1\", got \"unknown\"",
+        "a finished key is not claimed again": "load() after refused claims, key: expected \"order-1\", got \"unknown\"",
+        "release after store leaves the record": "load() after release() of a finished claim, key: expected \"order-1\", got \"unknown\"",
+        "a claim is finished once": "load() after a second store(), key: expected \"order-1\", got \"unknown\"",
+        "store after release writes into the free key": "load() after store() into a free key, key: expected \"order-1\", got \"unknown\"",
+        "an old receipt cannot write over the new claim": "load() after store() by the owner, key: expected \"order-1\", got \"unknown\"",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, key: expected \"order-1\", got \"unknown\"",
+        "a record is served until it expires": "load() a second before the record expires, key: expected \"order-1\", got \"unknown\"",
+        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, key: expected \"order-1\", got \"unknown\"",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired, key: expected \"order-2\", got \"unknown\"",
+        "a claim holds the key until its deadline": "load() after store() before the deadline, key: expected \"order-1\", got \"unknown\"",
+        "a late store does not write over the takeover": "load() after store() by the claim that took over, key: expected \"order-1\", got \"unknown\"",
+        "a late store does not replace the new record": "load() after a late store() over the new record, key: expected \"order-1\", got \"unknown\"",
+        "a late store lands when nobody took the key": "load() after store() past the deadline, key: expected \"order-1\", got \"unknown\""
+    },
+    "LoadRewritesTheFingerprint": {
+        "keys do not share claims": "load() of the second key, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"\"",
+        "a stored record is read back unchanged": "load() after store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a finished key is not claimed again": "load() after refused claims, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "release after store leaves the record": "load() after release() of a finished claim, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a claim is finished once": "load() after a second store(), fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "store after release writes into the free key": "load() after store() into a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "an old receipt cannot write over the new claim": "load() after store() by the owner, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a record is served until it expires": "load() a second before the record expires, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, fingerprint: expected \"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\", got \"\"",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a claim holds the key until its deadline": "load() after store() before the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a late store does not write over the takeover": "load() after store() by the claim that took over, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a late store does not replace the new record": "load() after a late store() over the new record, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\"",
+        "a late store lands when nobody took the key": "load() after store() past the deadline, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\""
+    },
+    "LoadMovesTheExpiry": {
+        "keys do not share claims": "load() of the second key, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a stored record is read back unchanged": "load() after store(), expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a finished key is not claimed again": "load() after refused claims, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "release after store leaves the record": "load() after release() of a finished claim, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a claim is finished once": "load() after a second store(), expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "store after release writes into the free key": "load() after store() into a free key, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "an old receipt cannot write over the new claim": "load() after store() by the owner, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a record is served until it expires": "load() a second before the record expires, expiresAt: expected \"2026-01-01 00:10:00\", got \"2026-01-01 00:10:01\"",
+        "a key whose record expired is claimed again": "load() of the record that replaced an expired one, expiresAt: expected \"2026-01-01 00:20:00\", got \"2026-01-01 00:20:01\"",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired, expiresAt: expected \"2026-01-01 00:30:00\", got \"2026-01-01 00:30:01\"",
+        "a claim holds the key until its deadline": "load() after store() before the deadline, expiresAt: expected \"2026-01-02 00:00:00\", got \"2026-01-02 00:00:01\"",
+        "a late store does not write over the takeover": "load() after store() by the claim that took over, expiresAt: expected \"2026-01-03 00:00:00\", got \"2026-01-03 00:00:01\"",
+        "a late store does not replace the new record": "load() after a late store() over the new record, expiresAt: expected \"2026-01-03 00:00:00\", got \"2026-01-03 00:00:01\"",
+        "a late store lands when nobody took the key": "load() after store() past the deadline, expiresAt: expected \"2026-01-03 00:00:00\", got \"2026-01-03 00:00:01\""
+    },
+    "ClaimIgnoresTheClaimInFlight": {
+        "a claimed key is not claimed twice": "claim() of a key in flight: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"token\":\"claim-2\"}",
+        "a claim in flight has no record": "claim() after load() of a key in flight: the key was claimed",
+        "keys do not share claims": "claim() of the second key after release() of the first: the key was claimed",
+        "an old receipt cannot release the new claim": "claim() after release() by an old receipt: the key was claimed",
+        "a claim holds the key until its deadline": "claim() a second before the claim deadline: the key was claimed",
+        "a claim past its deadline is taken over": "claim() of a key that was just taken over: the key was claimed",
+        "a late store does not write over the takeover": "claim() after store() by a claim that was taken over: the key was claimed",
+        "a late release does not free the takeover": "claim() after release() by a claim that was taken over: the key was claimed",
+        "the takeover of one key leaves the others": "claim() of a key whose claim has not reached its deadline: the key was claimed"
+    },
+    "ClaimIgnoresTheRecord": {
+        "a finished key is not claimed again": "claim() of a key that holds a record: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"token\":\"claim-2\"}",
+        "store after release writes into the free key": "claim() after store() into a free key: the key was claimed",
+        "a record is served until it expires": "claim() a second before the record expires: the key was claimed",
+        "a late store lands when nobody took the key": "claim() after store() past the deadline: the key was claimed"
+    },
+    "ClaimOfAnotherPayloadIgnoresTheClaimInFlight": {
+        "a claimed key is not claimed twice": "claim() of a key in flight with another payload: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\"},\"token\":\"claim-2\"}"
+    },
+    "ClaimOfAnotherPayloadIgnoresTheRecord": {
+        "a finished key is not claimed again": "claim() of a key that holds a record, with another payload: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"7ef1a7f1e562f2c670e5887e310ab81b976ae97de13a433637650eb028aec17a\"},\"token\":\"claim-2\"}"
+    },
+    "ClaimForgetsTheFingerprint": {
+        "a claim carries its key and fingerprint": "claim() of a free key, fingerprint: expected \"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\", got \"\""
+    },
+    "ClaimForgetsTheKey": {
+        "a claim carries its key and fingerprint": "claim() of a free key, key: expected \"order-1\", got \"unknown\"",
+        "release frees the key": "release() of a claim in flight: expected true, got false",
+        "keys do not share claims": "release() of the first key: expected true, got false",
+        "every claim has its own token": "claim() of the free key \"order-1\": the key was refused",
+        "a record of another key is refused": "release() after the refused store(): expected true, got false",
+        "a record of another payload is refused": "release() after the refused store(): expected true, got false",
+        "an old receipt cannot release the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new record": "claim() of the free key \"order-1\": the key was refused",
+        "a key whose record expired is claimed again": "store() under a key whose record expired: expected true, got false",
+        "the expiry of one key leaves the others": "load() of a live record after another one expired: the record is not in the storage",
+        "a late store does not write over the takeover": "store() by a claim that was taken over: expected false, got true",
+        "a late release does not free the takeover": "release() by the claim that took over: expected true, got false",
+        "the takeover of one key leaves the others": "release() of a claim that has not reached its deadline: expected true, got false",
+        "claimedFingerprint is gone with the claim": "claimedFingerprint() after release(): expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}",
+        "claimedDeadline is gone with the claim": "claimedDeadline() after release(): expected null, got {\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    },
+    "ClaimRefusesEverything": {
+        "a claim carries its key and fingerprint": "claim() of the free key \"order-1\": the key was refused",
+        "a claimed key is not claimed twice": "claim() of the free key \"order-1\": the key was refused",
+        "a claim in flight has no record": "claim() of the free key \"order-1\": the key was refused",
+        "release frees the key": "claim() of the free key \"order-1\": the key was refused",
+        "a claim is released once": "claim() of the free key \"order-1\": the key was refused",
+        "keys do not share claims": "claim() of the free key \"order-1\": the key was refused",
+        "every claim has its own token": "claim() of the free key \"order-1\": the key was refused",
+        "a stored record is read back unchanged": "claim() of the free key \"order-1\": the key was refused",
+        "a response with no body and no headers is kept": "claim() of the free key \"order-1\": the key was refused",
+        "a binary body is kept byte for byte": "claim() of the free key \"order-1\": the key was refused",
+        "a body larger than 64 KiB is kept whole": "claim() of the free key \"order-1\": the key was refused",
+        "a finished key is not claimed again": "claim() of the free key \"order-1\": the key was refused",
+        "release after store leaves the record": "claim() of the free key \"order-1\": the key was refused",
+        "a claim is finished once": "claim() of the free key \"order-1\": the key was refused",
+        "a record of another key is refused": "claim() of the free key \"order-1\": the key was refused",
+        "a record of another payload is refused": "claim() of the free key \"order-1\": the key was refused",
+        "store after release writes into the free key": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot release the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new record": "claim() of the free key \"order-1\": the key was refused",
+        "a record is served until it expires": "claim() of the free key \"order-1\": the key was refused",
+        "an expired record is gone": "claim() of the free key \"order-1\": the key was refused",
+        "a key whose record expired is claimed again": "claim() of the free key \"order-1\": the key was refused",
+        "the expiry of one key leaves the others": "claim() of the free key \"order-1\": the key was refused",
+        "a claim holds the key until its deadline": "claim() of the free key \"order-1\": the key was refused",
+        "a claim past its deadline is taken over": "claim() of the free key \"order-1\": the key was refused",
+        "a late store does not write over the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late release does not free the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late store does not replace the new record": "claim() of the free key \"order-1\": the key was refused",
+        "a late store lands when nobody took the key": "claim() of the free key \"order-1\": the key was refused",
+        "the takeover of one key leaves the others": "claim() of the free key \"order-1\": the key was refused",
+        "claimedFingerprint reports the claim in flight": "claim() of the free key \"order-1\": the key was refused",
+        "claimedFingerprint is gone with the claim": "claim() of the free key \"order-1\": the key was refused",
+        "claimedDeadline reports the claim in flight": "claim() of the free key \"order-1\": the key was refused",
+        "claimedDeadline is gone with the claim": "claim() of the free key \"order-1\": the key was refused"
+    },
+    "ClaimNeverExpires": {
+        "a claim past its deadline is taken over": "claim() of the free key \"order-1\": the key was refused",
+        "a late store does not write over the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late release does not free the takeover": "claim() of the free key \"order-1\": the key was refused",
+        "a late store does not replace the new record": "claim() of the free key \"order-1\": the key was refused"
+    },
+    "ClaimExpiresEarly": {
+        "a claim holds the key until its deadline": "claim() a second before the claim deadline: the key was claimed",
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key in flight: expected \"2026-01-01 00:01:30\", got \"2026-01-01 00:01:00\""
+    },
+    "ClaimDeadlineCountsFromTheFirstClaim": {
+        "a late store does not write over the takeover": "claim() after store() by a claim that was taken over: the key was claimed",
+        "the takeover of one key leaves the others": "claim() of a key whose claim has not reached its deadline: the key was claimed",
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key claimed later: expected \"2026-01-01 00:01:45\", got \"2026-01-01 00:01:30\""
+    },
+    "ClaimsShareOneSlot": {
+        "keys do not share claims": "claim() of the free key \"order-2\": the key was refused",
+        "the expiry of one key leaves the others": "claim() of the free key \"order-2\": the key was refused",
+        "the takeover of one key leaves the others": "claim() of the free key \"order-2\": the key was refused",
+        "claimedFingerprint reports the claim in flight": "claim() of the free key \"order-2\": the key was refused",
+        "claimedDeadline reports the claim in flight": "claim() of the free key \"order-2\": the key was refused"
+    },
+    "TokenIsConstant": {
+        "every claim has its own token": "two claims of one key carry the same token: expected false, got true",
+        "an old receipt cannot release the new claim": "release() by a receipt whose claim is gone: expected false, got true",
+        "an old receipt cannot write over the new claim": "store() by a receipt whose claim is gone: expected false, got true",
+        "a claim past its deadline is taken over": "the takeover carries the token of the claim it replaced: expected false, got true",
+        "a late store does not write over the takeover": "store() by a claim that was taken over: expected false, got true",
+        "a late release does not free the takeover": "release() by a claim that was taken over: expected false, got true"
+    },
+    "TokenIsTheDeadline": {
+        "every claim has its own token": "two claims of one key carry the same token: expected false, got true",
+        "an old receipt cannot release the new claim": "release() by a receipt whose claim is gone: expected false, got true",
+        "an old receipt cannot write over the new claim": "store() by a receipt whose claim is gone: expected false, got true"
+    },
+    "StoreIsAnUpsert": {
+        "a claim is finished once": "a second store() of the same claim: expected false, got true",
+        "an old receipt cannot write over the new claim": "store() by a receipt whose claim is gone: expected false, got true",
+        "an old receipt cannot write over the new record": "store() by an old receipt over the new record: expected false, got true",
+        "a late store does not write over the takeover": "store() by a claim that was taken over: expected false, got true",
+        "a late store does not replace the new record": "store() by a claim that was taken over, over the new record: expected false, got true"
+    },
+    "StoreIgnoresTheToken": {
+        "an old receipt cannot write over the new claim": "store() by a receipt whose claim is gone: expected false, got true",
+        "a late store does not write over the takeover": "store() by a claim that was taken over: expected false, got true"
+    },
+    "StoreRefusesAFreeKey": {
+        "store after release writes into the free key": "store() of a released claim into a free key: expected true, got false"
+    },
+    "StoreRefusesADeadClaim": {
+        "a late store lands when nobody took the key": "store() after the deadline, with no takeover: expected true, got false"
+    },
+    "StoreAcceptsAnotherKey": {
+        "a record of another key is refused": "store() of a record under another key: expected an InvalidArgumentException, got none"
+    },
+    "StoreAcceptsAnotherPayload": {
+        "a record of another payload is refused": "store() of a record with another fingerprint: expected an InvalidArgumentException, got none"
+    },
+    "StoreRefusedStillWrites": {
+        "a claim is finished once": "load() after a second store(), status code: expected 201, got 500",
+        "an old receipt cannot write over the new claim": "load() after store() by an old receipt: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":500,\"headers\":{\"Content-Type\":[\"application/json\"]},\"body\":\"late\"},\"expiresAt\":{\"date\":\"2026-01-02 00:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt, status code: expected 201, got 500",
+        "a late store does not write over the takeover": "load() after store() by a claim that was taken over: expected null, got {\"key\":{\"value\":\"order-1\"},\"fingerprint\":{\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"},\"response\":{\"statusCode\":500,\"headers\":{\"Content-Type\":[\"application/json\"]},\"body\":\"late\"},\"expiresAt\":{\"date\":\"2026-01-02 00:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}}",
+        "a late store does not replace the new record": "load() after a late store() over the new record, status code: expected 201, got 500"
+    },
+    "StoreKeepsTheClaim": {
+        "release after store leaves the record": "release() of a claim that was finished: expected false, got true",
+        "a claim is finished once": "a second store() of the same claim: expected false, got true",
+        "claimedFingerprint is gone with the claim": "claimedFingerprint() of a key that holds a record: expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}",
+        "claimedDeadline is gone with the claim": "claimedDeadline() of a key that holds a record: expected null, got {\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    },
+    "StoreAlwaysAnswersTrue": {
+        "a claim is finished once": "a second store() of the same claim: expected false, got true",
+        "an old receipt cannot write over the new claim": "store() by a receipt whose claim is gone: expected false, got true",
+        "an old receipt cannot write over the new record": "store() by an old receipt over the new record: expected false, got true",
+        "a late store does not write over the takeover": "store() by a claim that was taken over: expected false, got true",
+        "a late store does not replace the new record": "store() by a claim that was taken over, over the new record: expected false, got true"
+    },
+    "StoreScrubsTheBody": {
+        "a binary body is kept byte for byte": "load() of a body that is not valid UTF-8, body: expected null, got \"\\u0000???binary\\u0000?(\""
+    },
+    "StoreCutsTheBody": {
+        "a body larger than 64 KiB is kept whole": "load() of a body of 96,000 bytes, body: expected a string of 96000 bytes, got a string of 65535 bytes"
+    },
+    "StoreDropsAnEmptyResponse": {
+        "a response with no body and no headers is kept": "load() of a response with no body and no headers: the record is not in the storage"
+    },
+    "ReleaseIgnoresTheToken": {
+        "an old receipt cannot release the new claim": "release() by a receipt whose claim is gone: expected false, got true",
+        "a late release does not free the takeover": "release() by a claim that was taken over: expected false, got true"
+    },
+    "ReleaseRemovesTheRecord": {
+        "release after store leaves the record": "load() after release() of a finished claim: the record is not in the storage",
+        "an old receipt cannot write over the new record": "load() after late writes by an old receipt: the record is not in the storage"
+    },
+    "ReleaseAlwaysAnswersTrue": {
+        "a claim is released once": "a second release() of the same claim: expected false, got true",
+        "release after store leaves the record": "release() of a claim that was finished: expected false, got true",
+        "an old receipt cannot release the new claim": "release() by a receipt whose claim is gone: expected false, got true",
+        "an old receipt cannot write over the new record": "release() by an old receipt of a key that holds a record: expected false, got true",
+        "a late release does not free the takeover": "release() by a claim that was taken over: expected false, got true"
+    },
+    "ReleaseAnswersFalse": {
+        "release frees the key": "release() of a claim in flight: expected true, got false",
+        "keys do not share claims": "release() of the first key: expected true, got false",
+        "a record of another key is refused": "release() after the refused store(): expected true, got false",
+        "a record of another payload is refused": "release() after the refused store(): expected true, got false",
+        "an old receipt cannot release the new claim": "claim() after release() by an old receipt: the key was claimed",
+        "a late release does not free the takeover": "claim() after release() by a claim that was taken over: the key was claimed",
+        "the takeover of one key leaves the others": "release() of a claim that has not reached its deadline: expected true, got false"
+    },
+    "ReleaseKeepsTheClaim": {
+        "release frees the key": "claim() after release() hands out a claim: expected true, got false",
+        "a claim is released once": "a second release() of the same claim: expected false, got true",
+        "every claim has its own token": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot release the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new claim": "claim() of the free key \"order-1\": the key was refused",
+        "an old receipt cannot write over the new record": "claim() of the free key \"order-1\": the key was refused",
+        "claimedFingerprint is gone with the claim": "claimedFingerprint() after release(): expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}",
+        "claimedDeadline is gone with the claim": "claimedDeadline() after release(): expected null, got {\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    },
+    "RefusedReleaseBreaksTheClaim": {
+        "an old receipt cannot release the new claim": "release() by the claim that owns the key: expected true, got false",
+        "a late release does not free the takeover": "release() by the claim that took over: expected true, got false"
+    },
+    "ExpirySweepsEveryRecord": {
+        "the expiry of one key leaves the others": "load() of a live record after another one expired: the record is not in the storage"
+    },
+    "TakeoverSweepsEveryClaim": {
+        "the takeover of one key leaves the others": "claim() of a key whose claim has not reached its deadline: the key was claimed"
+    },
+    "FingerprintNeverAnswers": {
+        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of a key in flight: expected \"bdaddc7127911b7a4d96de6f704ac24eea1357ec52d7249750e88d2baddd14d9\", got null"
+    },
+    "FingerprintOfTheLastClaim": {
+        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of a key in flight: expected \"bdaddc7127911b7a4d96de6f704ac24eea1357ec52d7249750e88d2baddd14d9\", got \"969e6ff862080fc76166b4f8eb362588b21d8e946c93a649ce8da91d1ab5e1ad\""
+    },
+    "FingerprintOfTheFirstClaim": {
+        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of another key in flight: expected \"969e6ff862080fc76166b4f8eb362588b21d8e946c93a649ce8da91d1ab5e1ad\", got \"bdaddc7127911b7a4d96de6f704ac24eea1357ec52d7249750e88d2baddd14d9\""
+    },
+    "FingerprintInventsAClaim": {
+        "claimedFingerprint reports the claim in flight": "claimedFingerprint() of an unknown key: expected null, got {\"hash\":\"\"}"
+    },
+    "FingerprintAnswersForARecord": {
+        "claimedFingerprint is gone with the claim": "claimedFingerprint() of a key that holds a record: expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}"
+    },
+    "FingerprintSurvivesRelease": {
+        "claimedFingerprint is gone with the claim": "claimedFingerprint() after release(): expected null, got {\"hash\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\"}"
+    },
+    "DeadlineNeverAnswers": {
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key in flight: expected \"2026-01-01 00:01:30\", got null"
+    },
+    "DeadlineIsTheClaimMoment": {
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key in flight: expected \"2026-01-01 00:01:30\", got \"2026-01-01 00:00:30\""
+    },
+    "DeadlineOfTheLastClaim": {
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key in flight: expected \"2026-01-01 00:01:30\", got \"2026-01-01 00:01:45\""
+    },
+    "DeadlineOfTheFirstClaim": {
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of a key claimed later: expected \"2026-01-01 00:01:45\", got \"2026-01-01 00:01:30\""
+    },
+    "DeadlineInventsAClaim": {
+        "claimedDeadline reports the claim in flight": "claimedDeadline() of an unknown key: expected null, got {\"date\":\"2026-01-01 00:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    },
+    "DeadlineAnswersForARecord": {
+        "claimedDeadline is gone with the claim": "claimedDeadline() of a key that holds a record: expected null, got {\"date\":\"2026-01-02 00:00:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    },
+    "DeadlineSurvivesRelease": {
+        "claimedDeadline is gone with the claim": "claimedDeadline() after release(): expected null, got {\"date\":\"2026-01-01 00:01:00.000000\",\"timezone_type\":3,\"timezone\":\"UTC\"}"
+    }
+}

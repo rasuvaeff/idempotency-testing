@@ -1,0 +1,60 @@
+# rasuvaeff/idempotency-testing
+
+Framework-agnostic contract checks for `rasuvaeff/idempotency` storages.
+
+## Install
+
+```bash
+composer require --dev rasuvaeff/idempotency-testing
+```
+
+## Rules
+
+- Namespace `Rasuvaeff\IdempotencyTesting`. Requires `rasuvaeff/idempotency`
+  ^0.1 and `psr/clock`. No test framework dependency.
+- Five groups, each `array<name, StorageScenario>`:
+  - `StorageContract::scenarios()`: 21, every storage.
+  - `StorageContract::expiryScenarios()`: 4, records expire by the given clock.
+  - `StorageContract::takeoverScenarios()`: 7, claims expire by the given clock.
+  - `StorageContract::fingerprintScenarios()`: 2, `ClaimedFingerprintProvider`.
+  - `StorageContract::deadlineScenarios()`: 2, `ClaimedDeadlineProvider`.
+- `$scenario->run(Closure $factory)`: the factory gets a
+  `Psr\Clock\ClockInterface` and returns an EMPTY storage that reads the time
+  from that clock.
+- Takeover and deadline groups need the storage built with a claim TTL of
+  `StorageContract::CLAIM_TTL_SECONDS` (60).
+- Turn random cleanup (a probabilistic sweep) off in the factory.
+- A storage whose expiry is the backend's (Redis key TTL) runs
+  `scenarios()`, `fingerprintScenarios()` and, if it reports deadlines from
+  the given clock, `deadlineScenarios()` — not the expiry or takeover groups.
+- A failed check throws `ContractViolationException`; the message names the
+  step, the expected value and what the storage answered.
+- Moments in the scenarios are whole seconds in UTC; expiry is probed a
+  second before and a second after, never at the exact boundary.
+- The scenarios call `load()` before `claim()` where a key is expected to
+  have expired, as the middleware does.
+
+## Usage
+
+```php
+use Psr\Clock\ClockInterface;
+use Rasuvaeff\IdempotencyTesting\ContractViolationException;
+use Rasuvaeff\IdempotencyTesting\StorageContract;
+
+foreach (StorageContract::scenarios() as $name => $scenario) {
+    try {
+        $scenario->run(fn (ClockInterface $clock) => new MyStorage($emptyDatabase(), $clock, claimTtlSeconds: 60));
+    } catch (ContractViolationException $violation) {
+        echo $name, ': ', $violation->getMessage(), "\n";
+    }
+}
+```
+
+With a data provider (Testo `#[DataProvider]` + `#[ExpectNoAssertions]`,
+PHPUnit `#[DataProvider]` + `#[DoesNotPerformAssertions]`): yield
+`$name => [$scenario]` and call `$scenario->run($factory)` in the test.
+
+## What the scenarios do not cover
+
+Two processes claiming one key at once; how the backend removes expired
+rows; the exact moment of expiry.
