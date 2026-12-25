@@ -58,7 +58,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
             }
         }
 
-        $record = $this->records[$key->value] ?? null;
+        $record = $this->records[$this->recordKey($key)] ?? null;
 
         if ($record === null) {
             return $this->defect === Defect::LoadInventsARecord && $claim === null
@@ -75,7 +75,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
                 $this->records = [];
             }
 
-            unset($this->records[$key->value]);
+            unset($this->records[$this->recordKey($key)]);
 
             return null;
         }
@@ -99,7 +99,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
             return null;
         }
 
-        $record = $this->records[$key->value] ?? null;
+        $record = $this->records[$this->recordKey($key, claiming: true)] ?? null;
 
         if ($record !== null && !$this->ignores($fingerprint, $record->fingerprint, Defect::ClaimIgnoresTheRecord, Defect::ClaimOfAnotherPayloadIgnoresTheRecord)) {
             return null;
@@ -142,7 +142,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
         $slot = $this->slot($record->key);
         $current = $this->claims[$slot] ?? null;
         $owns = $current !== null && ($current[0]->token === $claim->token || $this->defect === Defect::StoreIgnoresTheToken);
-        $free = $current === null && !isset($this->records[$record->key->value]);
+        $free = $current === null && !isset($this->records[$this->recordKey($record->key)]);
 
         if ($owns && $this->defect === Defect::StoreRefusesADeadClaim && $this->isDead($current[1])) {
             $owns = false;
@@ -154,14 +154,14 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
 
         if (!$owns && !$free && $this->defect !== Defect::StoreIsAnUpsert) {
             if ($this->defect === Defect::StoreRefusedStillWrites) {
-                $this->records[$record->key->value] = $record;
+                $this->records[$this->recordKey($record->key)] = $record;
             }
 
             return $this->defect === Defect::StoreAlwaysAnswersTrue;
         }
 
         if ($this->defect !== Defect::StoreDropsAnEmptyResponse || $record->response->body !== '') {
-            $this->records[$record->key->value] = $this->write($record);
+            $this->records[$this->recordKey($record->key)] = $this->write($record);
         }
 
         if ($this->defect !== Defect::StoreKeepsTheClaim) {
@@ -184,7 +184,7 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
         $current = $this->claims[$slot] ?? null;
 
         if ($this->defect === Defect::ReleaseRemovesTheRecord) {
-            unset($this->records[$claim->key->value]);
+            unset($this->records[$this->recordKey($claim->key)]);
         }
 
         if ($current === null || ($current[0]->token !== $claim->token && $this->defect !== Defect::ReleaseIgnoresTheToken)) {
@@ -209,8 +209,8 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
             return null;
         }
 
-        if ($this->defect === Defect::FingerprintAnswersForARecord && isset($this->records[$key->value])) {
-            return $this->records[$key->value]->fingerprint;
+        if ($this->defect === Defect::FingerprintAnswersForARecord && isset($this->records[$this->recordKey($key)])) {
+            return $this->records[$this->recordKey($key)]->fingerprint;
         }
 
         return $this->reported($key, Defect::FingerprintOfTheLastClaim, Defect::FingerprintOfTheFirstClaim, Defect::FingerprintSurvivesRelease, Defect::FingerprintInventsAClaim)[0] ?? null;
@@ -223,8 +223,8 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
             return null;
         }
 
-        if ($this->defect === Defect::DeadlineAnswersForARecord && isset($this->records[$key->value])) {
-            return $this->records[$key->value]->expiresAt;
+        if ($this->defect === Defect::DeadlineAnswersForARecord && isset($this->records[$this->recordKey($key)])) {
+            return $this->records[$this->recordKey($key)]->expiresAt;
         }
 
         $deadline = $this->reported($key, Defect::DeadlineOfTheLastClaim, Defect::DeadlineOfTheFirstClaim, Defect::DeadlineSurvivesRelease, Defect::DeadlineInventsAClaim)[1] ?? null;
@@ -273,7 +273,23 @@ final class DefectiveStorage implements IdempotencyStorage, ClaimedFingerprintPr
 
     private function slot(IdempotencyKey $key): string
     {
-        return $this->defect === Defect::ClaimsShareOneSlot ? 'the only slot' : $key->value;
+        return match ($this->defect) {
+            Defect::ClaimsShareOneSlot => 'the only slot',
+            Defect::KeysIgnoreCase => strtolower($key->value),
+            default => $key->value,
+        };
+    }
+
+    /**
+     * The key a record is kept under: folded to lower case with the defects,
+     * one of which folds everywhere and the other everywhere but in the check
+     * a claim makes.
+     */
+    private function recordKey(IdempotencyKey $key, bool $claiming = false): string
+    {
+        $folds = $this->defect === Defect::KeysIgnoreCase || ($this->defect === Defect::RecordsIgnoreTheKeyCase && !$claiming);
+
+        return $folds ? strtolower($key->value) : $key->value;
     }
 
     private function isDead(\DateTimeImmutable $deadline): bool

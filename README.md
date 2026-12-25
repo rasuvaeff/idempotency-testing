@@ -10,7 +10,7 @@
 [Русская версия](README.ru.md)
 
 Contract checks for storages of [`rasuvaeff/idempotency`](https://github.com/rasuvaeff/idempotency):
-36 named scenarios that tell whether your `IdempotencyStorage` does what the
+37 named scenarios that tell whether your `IdempotencyStorage` does what the
 middleware relies on. No test framework is required.
 
 > Using an AI coding assistant? [llms.txt](llms.txt) has a compact API reference you can use.
@@ -96,7 +96,7 @@ store() by a claim that was taken over: expected false, got true
 
 | Group | Scenarios | Run it when the storage |
 |---|---|---|
-| `StorageContract::scenarios()` | 21 | always: nothing here moves time |
+| `StorageContract::scenarios()` | 22 | always: nothing here moves time |
 | `StorageContract::expiryScenarios()` | 4 | expires records by the clock it is given |
 | `StorageContract::takeoverScenarios()` | 7 | expires claims by the clock it is given |
 | `StorageContract::fingerprintScenarios()` | 2 | implements `ClaimedFingerprintProvider` |
@@ -129,7 +129,7 @@ Cover expiry there with the backend's own tests.
 
 | Group | Scenarios |
 |---|---|
-| Claiming | an unknown key has no record; a claim carries its key and fingerprint; a claimed key is not claimed twice; a claim in flight has no record; `release()` frees the key and works once; keys do not share claims; every claim has its own token |
+| Claiming | an unknown key has no record; a claim carries its key and fingerprint; a claimed key is not claimed twice; a claim in flight has no record; `release()` frees the key and works once; keys do not share claims; keys that differ only in case are different keys; every claim has its own token |
 | Records | read back unchanged, including repeated headers; an empty response; a binary body; a body over 64 KiB; a finished key is not claimed again; `release()` after `store()` leaves the record; a claim is finished once; a record of another key or payload is refused |
 | Old receipt | `store()` after `release()` writes into a free key; a receipt whose claim was released and taken again can neither release nor overwrite the new claim or its record |
 | Expiry | a record is served until it expires, then it is gone and the key can be claimed again; other keys are untouched |

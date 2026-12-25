@@ -105,12 +105,12 @@ final class StorageContractTest
             Assert::same($scenario->name, $name);
         }
 
-        Assert::same(\count(StorageContract::scenarios()), 21);
+        Assert::same(\count(StorageContract::scenarios()), 22);
         Assert::same(\count(StorageContract::expiryScenarios()), 4);
         Assert::same(\count(StorageContract::takeoverScenarios()), 7);
         Assert::same(\count(StorageContract::fingerprintScenarios()), 2);
         Assert::same(\count(StorageContract::deadlineScenarios()), 2);
-        Assert::same(\count(self::all()), 36);
+        Assert::same(\count(self::all()), 37);
         Assert::same(StorageContract::CLAIM_TTL_SECONDS, 60);
     }
 

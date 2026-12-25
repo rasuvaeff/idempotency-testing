@@ -58,6 +58,7 @@ final class StorageContract
             'release frees the key' => ClaimScenarios::releaseFreesTheKey(...),
             'a claim is released once' => ClaimScenarios::claimIsReleasedOnce(...),
             'keys do not share claims' => ClaimScenarios::keysDoNotShareClaims(...),
+            'keys that differ only in case are different keys' => ClaimScenarios::keysDifferingInCaseAreDifferent(...),
             'every claim has its own token' => ClaimScenarios::everyClaimHasItsOwnToken(...),
             'a stored record is read back unchanged' => RecordScenarios::storedRecordIsReadBackUnchanged(...),
             'a response with no body and no headers is kept' => RecordScenarios::emptyResponseIsKept(...),

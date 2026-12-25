@@ -74,6 +74,21 @@ final class ClaimScenarios
         Check::same($storage->load(Fixtures::key('order-1')), expected: null, what: 'load() of the first key after store() of the second');
     }
 
+    public static function keysDifferingInCaseAreDifferent(IdempotencyStorage $storage): void
+    {
+        $upper = Fixtures::claim($storage, 'Order-1');
+        $storage->store($upper, Fixtures::recordOf($upper, body: 'upper'));
+
+        $lower = Fixtures::claim($storage, 'order-1');
+        $storage->store($lower, Fixtures::recordOf($lower, body: 'lower'));
+
+        Check::same(
+            [$storage->load(Fixtures::key('Order-1'))?->response->body, $storage->load(Fixtures::key('order-1'))?->response->body],
+            ['upper', 'lower'],
+            'the bodies on record under "Order-1" and "order-1"',
+        );
+    }
+
     public static function everyClaimHasItsOwnToken(IdempotencyStorage $storage): void
     {
         $first = Fixtures::claim($storage);
