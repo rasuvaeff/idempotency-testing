@@ -29,6 +29,8 @@ enum Defect
     case ClaimExpiresEarly;
     case ClaimDeadlineCountsFromTheFirstClaim;
     case ClaimsShareOneSlot;
+    case KeysIgnoreCase;
+    case RecordsIgnoreTheKeyCase;
     case TokenIsConstant;
     case TokenIsTheDeadline;
     case StoreIsAnUpsert;

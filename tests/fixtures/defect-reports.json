@@ -136,6 +136,7 @@
         "a claim carries its key and fingerprint": "claim() of a free key, key: expected \"order-1\", got \"unknown\"",
         "release frees the key": "release() of a claim in flight: expected true, got false",
         "keys do not share claims": "release() of the first key: expected true, got false",
+        "keys that differ only in case are different keys": "the bodies on record under \"Order-1\" and \"order-1\": expected [\"upper\",\"lower\"], got [null,null]",
         "every claim has its own token": "claim() of the free key \"order-1\": the key was refused",
         "a record of another key is refused": "release() after the refused store(): expected true, got false",
         "a record of another payload is refused": "release() after the refused store(): expected true, got false",
@@ -157,6 +158,7 @@
         "release frees the key": "claim() of the free key \"order-1\": the key was refused",
         "a claim is released once": "claim() of the free key \"order-1\": the key was refused",
         "keys do not share claims": "claim() of the free key \"order-1\": the key was refused",
+        "keys that differ only in case are different keys": "claim() of the free key \"Order-1\": the key was refused",
         "every claim has its own token": "claim() of the free key \"order-1\": the key was refused",
         "a stored record is read back unchanged": "claim() of the free key \"order-1\": the key was refused",
         "a response with no body and no headers is kept": "claim() of the free key \"order-1\": the key was refused",
@@ -208,6 +210,12 @@
         "the takeover of one key leaves the others": "claim() of the free key \"order-2\": the key was refused",
         "claimedFingerprint reports the claim in flight": "claim() of the free key \"order-2\": the key was refused",
         "claimedDeadline reports the claim in flight": "claim() of the free key \"order-2\": the key was refused"
+    },
+    "KeysIgnoreCase": {
+        "keys that differ only in case are different keys": "claim() of the free key \"order-1\": the key was refused"
+    },
+    "RecordsIgnoreTheKeyCase": {
+        "keys that differ only in case are different keys": "claim() of the free key \"order-1\": the key was refused"
     },
     "TokenIsConstant": {
         "every claim has its own token": "two claims of one key carry the same token: expected false, got true",

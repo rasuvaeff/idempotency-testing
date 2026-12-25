@@ -79,6 +79,10 @@ make release-check
   between them.** The "old receipt" scenarios release a claim and take the key
   again at the same clock reading. A storage that derives the token from the
   deadline alone fails them; that is the defect `TokenIsTheDeadline`.
+- **Keys are compared exactly.** "keys that differ only in case are different
+  keys" fails on a MySQL or MariaDB table whose `key` column is a `varchar`
+  under the default collation; that is the defect it exists to catch. Do not
+  relax it to make such a table pass.
 - **`tests/fixtures/defect-reports.json` pins the whole matrix**: which
   scenarios every defect trips and with what report. After a deliberate
   change regenerate it with `UPDATE_DEFECT_REPORTS=1 composer test` and read

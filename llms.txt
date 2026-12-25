@@ -13,7 +13,7 @@ composer require --dev rasuvaeff/idempotency-testing
 - Namespace `Rasuvaeff\IdempotencyTesting`. Requires `rasuvaeff/idempotency`
   ^0.1 and `psr/clock`. No test framework dependency.
 - Five groups, each `array<name, StorageScenario>`:
-  - `StorageContract::scenarios()`: 21, every storage.
+  - `StorageContract::scenarios()`: 22, every storage.
   - `StorageContract::expiryScenarios()`: 4, records expire by the given clock.
   - `StorageContract::takeoverScenarios()`: 7, claims expire by the given clock.
   - `StorageContract::fingerprintScenarios()`: 2, `ClaimedFingerprintProvider`.
